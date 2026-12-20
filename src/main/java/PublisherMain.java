@@ -1,0 +1,28 @@
+import org.eclipse.paho.client.mqttv3.MqttException;
+
+public class PublisherMain {
+    public static void main(String[] args) {
+        try {
+            // HOCKEY
+
+            TableHockeyPublisher THP1 = new TableHockeyPublisher("", "tavolo-1");
+            Game tavolo1 = new TableHockey("tavolo-1", THP1, 60);
+            tavolo1.startSimulation();
+
+            TableHockeyPublisher THP2 = new TableHockeyPublisher("", "tavolo-2");
+            Game tavolo2 = new TableHockey("tavolo-2", THP2, 60);
+            tavolo2.startSimulation();
+
+             Publisher DP1 = new Darts501Publisher("", "bersaglio-1");
+             Game bersaglio1 = new Darts501("bersaglio-1", DP1, 1);
+             bersaglio1.startSimulation();
+
+            // FRECCETTE
+
+        } catch (MqttException e) {
+            System.err.println("Errore simulazione: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}
+
