@@ -64,6 +64,11 @@ public abstract class Game {
         }
         this.endTime = LocalDateTime.now();
         scheduler.shutdownNow();
+        try {
+            scheduler.awaitTermination(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         onStop();
         publisher.disconnect();
     }
@@ -90,7 +95,12 @@ public abstract class Game {
             String jsonPayload = String.format("{\"eventType\": \"%s\", \"data\": %s}", eventType, data);
             publisher.publishEvent(jsonPayload);
         } catch (MqttException e) {
-            System.err.println("Errore MQTT: " + e.getMessage());
+            if (!scheduler.isShutdown()) {
+                System.err.println("Errore MQTT (code=" + e.getReasonCode() + "): " + e.getMessage());
+                if (e.getCause() != null) {
+                    System.err.println("Causa: " + e.getCause());
+                }
+            }
         }
     }
 

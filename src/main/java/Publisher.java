@@ -51,6 +51,7 @@ public abstract class Publisher {
         try {
             // impostazioni riguardanti la connessione
             MqttConnectOptions connOpts = new MqttConnectOptions();
+            connOpts.setAutomaticReconnect(true);
             connOpts.setCleanSession(true);
             connOpts.setConnectionTimeout(10);
 
@@ -72,7 +73,7 @@ public abstract class Publisher {
      * @param jsonPayload payload JSON da inviare.
      * @throws MqttException
      */
-    public void publishEvent(String jsonPayload) throws MqttException {
+    public synchronized void publishEvent(String jsonPayload) throws MqttException {
         if(client != null && client.isConnected()) {
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
             message.setQos(1);
@@ -85,7 +86,7 @@ public abstract class Publisher {
     /**
      * Disconnessione del publisher.
      */
-    public void disconnect() {
+    public synchronized void disconnect() {
         try {
             if (client != null && client.isConnected()) {
                 client.disconnect();

@@ -22,11 +22,6 @@ public class Darts501Subscriber extends Subscriber {
     // partite attive
     private final Map<String, MatchState> matches = new ConcurrentHashMap<>();
 
-    /*
-    // partite terminate
-    private final Set<String> finishedMatches = ConcurrentHashMap.newKeySet();
-     */
-
     /**
      * Costruzione del topic.
      * @return
@@ -71,15 +66,11 @@ public class Darts501Subscriber extends Subscriber {
                     MatchState newMatch = new MatchState(gameID, numPlayers);
                     engine.startMatch(newMatch);
                     matches.put(gameID, newMatch);
-                    //finishedMatches.remove(gameID);
                     break;
                 }
                 case "DART": {
                     MatchState state = matches.get(gameID);
-                    if (state == null) {/*
-                        if (!finishedMatches.contains(gameID)) {
-                            System.out.println("[" + gameID + "] DART ignorato: nessuna partita attiva.");
-                        }*/
+                    if (state == null) {
                         return;
                     }
 
@@ -90,7 +81,6 @@ public class Darts501Subscriber extends Subscriber {
                     logDartState(gameID, state, actingPlayer, point, isDouble, dartNumberInTurn);
 
                     if (state.getStatus() == MatchState.Status.FINISHED) {
-                        //finishedMatches.add(gameID);
                         System.out.println("[" + gameID + "] Partita terminata. Vincitore: G" + state.getWinnerIndex());
                         publishFinished(gameID, state.getWinnerIndex());
                         matches.remove(gameID);
@@ -98,13 +88,11 @@ public class Darts501Subscriber extends Subscriber {
                     break;
                 }
                 case "CRASHED":
-                    //finishedMatches.remove(gameID);
                     matches.remove(gameID);
                     break;
 
                 case "FINISHED":
                     matches.remove(gameID);
-                    //finishedMatches.add(gameID);
                     break;
                 default:
                     break;
