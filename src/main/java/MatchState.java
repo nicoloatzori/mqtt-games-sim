@@ -182,11 +182,21 @@ public class MatchState {
      * @param startingScore punteggi iniziali.
      */
     public void resetScores(int startingScore) {
+        if (startingScore <= 0) {
+            throw new IllegalArgumentException("startingScore deve essere positivo");
+        }
         Arrays.fill(this.scores, startingScore);
         this.currentPlayerIndex = 0;
         this.turnStartScore = startingScore;
         this.dartsInTurn = 0;
         this.winnerIndex = -1;
+        Arrays.fill(this.thrownDarts, 0);
+        Arrays.fill(this.singleCount, 0);
+        Arrays.fill(this.doubleCount, 0);
+        Arrays.fill(this.tripleCount, 0);
+        Arrays.fill(this.missCount, 0);
+        Arrays.fill(this.outerBullseyeCount, 0);
+        Arrays.fill(this.bullseyeCount, 0);
     }
 
     /**
