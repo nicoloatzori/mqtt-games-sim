@@ -151,58 +151,30 @@ public class MatchState {
 
     public int[] getThrownDarts() {
         return thrownDarts;
-    } 
-
-    public void setThrownDarts(int[] thrownDarts) {
-        this.thrownDarts = thrownDarts;
     }
 
     public int[] getMissCount() {
         return missCount;
     }
 
-    public void setMissCount(int[] missCount) {
-        this.missCount = missCount;
-    }
-
     public int[] getDoubleCount() {
         return doubleCount;
-    }
-
-    public void setDoubleCount(int[] doubleCount) {
-        this.doubleCount = doubleCount;
     }
 
     public int[] getTripleCount() {
         return tripleCount;
     }
 
-    public void setTripleCount(int[] tripleCount) {
-        this.tripleCount = tripleCount;
-    }
-
     public int[] getBullseyeCount() {
         return bullseyeCount;
-    }
-
-    public void setBullseyeCount(int[] bullseyeCount) {
-        this.bullseyeCount = bullseyeCount;
     }
 
     public int[] getSingleCount() {
         return singleCount;
     }
 
-    public void setSingleCount(int[] singleCount) {
-        this.singleCount = singleCount;
-    }
-
     public int[] getOuterBullseyeCount() {
         return outerBullseyeCount;
-    }
-
-    public void setOuterBullseyeCount(int[] outerBullseyeCount) {
-        this.outerBullseyeCount = outerBullseyeCount;
     }
 
     /**
@@ -217,6 +189,11 @@ public class MatchState {
         this.winnerIndex = -1;
     }
 
+    /**
+     * Contatore dei tipi di punteggio effettuati.
+     * @param playerIndex giocatore che ha lanciato la freccetta.
+     * @param segmentType tipo di segmento colpito.
+     */
     public void recordDart(int playerIndex, String segmentType) {
         Objects.checkIndex(playerIndex, numPlayers);
         thrownDarts[playerIndex]++;
