@@ -104,38 +104,45 @@ public class Darts501 extends Game {
 
         dart = rand.nextInt(100);
 
+        String segmentType = "";
         int point;
         boolean isDouble = false;   // la partita si chiude solo se viene colpito un doppio
 
         // 77% di probabilità che il dardo colpisca i segmenti bianchi o neri (1-20)
         if (dart <= 76) {
             point = rand.nextInt(20) + 1;
+            segmentType = "SINGLE";
         }
         // 10% di probabilità che il dardo faccia doppio
         else if (dart <= 86) {
             point = (rand.nextInt(20) + 1) * 2;
             isDouble = true;
+            segmentType = "DOUBLE";
         }
         // 6% che il dardo faccia triplo
         else if (dart <= 92) {
             point = (rand.nextInt(20) + 1) * 3;
+            segmentType = "TRIPLE";
         }
         // 2% che il dardo colpisca il centro esterno
         else if (dart <= 94) {
             point = 25;
+            segmentType = "OUTER_BULLSEYE";
         }
         // 1% che il dardo faccia centro
         else if (dart == 95) {
             point = 50;
             isDouble = true;    // il centro viene visto come un doppio 25
+            segmentType = "BULLSEYE";
         }
         else {
             point = 0;
+            segmentType = "MISS";
         }
 
         System.out.println("Freccetta tirata: " + point + " punti.");
 
-        sendEvent("DART", "{\"point\":" + point + ", \"isDouble\": " + isDouble + "}");
+        sendEvent("DART", "{\"point\":" + point + ", \"isDouble\": " + isDouble + ", \"segmentType\": \"" + segmentType + "\"}");
     }
 
     /**

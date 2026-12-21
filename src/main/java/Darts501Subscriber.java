@@ -53,12 +53,14 @@ public class Darts501Subscriber extends Subscriber {
             int point = 0;
             boolean isDouble = false;
             int numPlayers = 2;
+            String segmentType = "";
 
             JsonObject data = json.has("data") && !json.get("data").isJsonNull() ? json.get("data").getAsJsonObject() : null;
             if (data != null) {
                 point = data.has("point") && !data.get("point").isJsonNull() ? data.get("point").getAsInt() : 0;
                 isDouble = data.has("isDouble") && !data.get("isDouble").isJsonNull() && data.get("isDouble").getAsBoolean();
                 numPlayers = data.has("numPlayers") && !data.get("numPlayers").isJsonNull()? data.get("numPlayers").getAsInt() : 2;
+                segmentType = data.has("segmentType") &&  !data.get("segmentType").isJsonNull() ? data.get("segmentType").getAsString() : "";
             }
 
             switch (eventType) {
@@ -79,12 +81,14 @@ public class Darts501Subscriber extends Subscriber {
 
                     engine.applyDart(state, point, isDouble);
                     logDartState(gameID, state, actingPlayer, point, isDouble, dartNumberInTurn);
-
+                    state.recordDart(actingPlayer, segmentType);
                     if (state.getStatus() == MatchState.Status.FINISHED) {
                         System.out.println("[" + gameID + "] Partita terminata. Vincitore: G" + state.getWinnerIndex());
+                        logStats(gameID, state);
                         publishFinished(gameID, state.getWinnerIndex());
                         matches.remove(gameID);
                     }
+
                     break;
                 }
                 case "CRASHED":
@@ -137,5 +141,36 @@ public class Darts501Subscriber extends Subscriber {
                 + " | Rimanenti: " + remainingScore
                 + " | Freccetta: " + dartNumberInTurn + "/3"
                 + " | Stato: " + state.getStatus());
+    }
+
+    /**
+     * Stampa delle statistiche finali di una partita.
+     * @param gameID identificatore del gioco.
+     * @param state stato di una partita (in questo caso terminata).
+     */
+    private void logStats(String gameID, MatchState state) {
+        int numPlayers = state.getNumPlayers();
+        int[] thrown = state.getThrownDarts();
+        int[] singles = state.getSingleCount();
+        int[] doubles = state.getDoubleCount();
+        int[] triples = state.getTripleCount();
+        int[] outerBulls = state.getOuterBullseyeCount();
+        int[] bulls = state.getBullseyeCount();
+        int[] misses = state.getMissCount();
+        int[] scores = state.getScores();
+
+        System.out.println("*-*-*-*-*-*-*-*-*-*-* STATISTICHE PARTITA ["+gameID+"] *-*-*-*-*-*-*-*-*-*-*");
+        for (int i = 0; i < numPlayers; i++) {
+            System.out.println("[GIOCATORE "+ i +"]");
+            System.out.println("Punteggio rimanente: " + scores[i]);
+            System.out.println("Singoli: " + singles[i]);
+            System.out.println("Doppi: " + doubles[i]);
+            System.out.println("Tripli: " + triples[i]);
+            System.out.println("Bullseye esterni: " + outerBulls[i]);
+            System.out.println("Bullseye: " + bulls[i]);
+            System.out.println("Bersaglio mancato: " + misses[i]);
+            System.out.println("Freccette totali tirate: " + thrown[i]);
+            System.out.printf("Precisione: %.2f%%%n", (1 - (float) misses[i]/thrown[i]) * 100.0);
+        }
     }
 }
