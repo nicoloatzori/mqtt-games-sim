@@ -18,7 +18,9 @@ public class PublisherMain {
             Game bersaglio1 = new Darts501("bersaglio-1", DP1, 1);
             bersaglio1.startSimulation();
 
-
+            Publisher DP2 = new Darts501Publisher("", "bersaglio-2");
+            Game bersaglio2 = new Darts501("bersaglio-2", DP2, 2);
+            bersaglio2.startSimulation();
 
         } catch (MqttException e) {
             System.err.println("Errore simulazione: " + e.getMessage());

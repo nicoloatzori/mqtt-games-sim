@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * Classe per gestire lo stato di una partita.
@@ -36,6 +37,28 @@ public class MatchState {
     // indice del vincitore
     private int winnerIndex = -1;
 
+    // numero di singoli effettuati da ogni giocatore
+    private int[] singleCount;
+
+    // numero di lanci per ogni giocatore
+    private int[] thrownDarts;
+
+    // numero di volte in cui viene mancato il bersaglio per ogni giocatore
+    private int[] missCount;
+
+    // numero di doppi effettuato da ogni giocatore (il bullseye conta anche come doppio!)
+    private int[]  doubleCount;
+
+    // numero di tripli effettuato da ogni giocatore
+    private int[]  tripleCount;
+
+    // numero di bersagli esterni colpiti per ogni giocatore
+    private int[] outerBullseyeCount;
+
+    // numero di centri perfetti ottenuti
+    private int[] bullseyeCount;
+
+
     /**
      * Costruttore con numPlayers = 2.
      * @param gameID
@@ -57,6 +80,13 @@ public class MatchState {
         this.numPlayers = numPlayers;
         this.scores = new int[numPlayers];
         Arrays.fill(this.scores, 501);
+        this.thrownDarts = new int[numPlayers];
+        this.missCount = new int[numPlayers];
+        this.doubleCount = new int[numPlayers];
+        this.tripleCount = new int[numPlayers];
+        this.bullseyeCount = new int[numPlayers];
+        this.outerBullseyeCount = new int[numPlayers];
+        this.singleCount = new int[numPlayers];
     }
 
     public String getGameID() {
@@ -119,6 +149,62 @@ public class MatchState {
         this.winnerIndex = winnerIndex;
     }
 
+    public int[] getThrownDarts() {
+        return thrownDarts;
+    }
+
+    public void setThrownDarts(int[] thrownDarts) {
+        this.thrownDarts = thrownDarts;
+    }
+
+    public int[] getMissCount() {
+        return missCount;
+    }
+
+    public void setMissCount(int[] missCount) {
+        this.missCount = missCount;
+    }
+
+    public int[] getDoubleCount() {
+        return doubleCount;
+    }
+
+    public void setDoubleCount(int[] doubleCount) {
+        this.doubleCount = doubleCount;
+    }
+
+    public int[] getTripleCount() {
+        return tripleCount;
+    }
+
+    public void setTripleCount(int[] tripleCount) {
+        this.tripleCount = tripleCount;
+    }
+
+    public int[] getBullseyeCount() {
+        return bullseyeCount;
+    }
+
+    public void setBullseyeCount(int[] bullseyeCount) {
+        this.bullseyeCount = bullseyeCount;
+    }
+
+    public int[] getSingleCount() {
+        return singleCount;
+    }
+
+    public void setSingleCount(int[] singleCount) {
+        this.singleCount = singleCount;
+    }
+
+    public int[] getOuterBullseyeCount() {
+        return outerBullseyeCount;
+    }
+
+    public void setOuterBullseyeCount(int[] outerBullseyeCount) {
+        this.outerBullseyeCount = outerBullseyeCount;
+    }
+
     /**
      * Reset dei punteggi.
      * @param startingScore punteggi iniziali.
@@ -129,5 +215,22 @@ public class MatchState {
         this.turnStartScore = startingScore;
         this.dartsInTurn = 0;
         this.winnerIndex = -1;
+    }
+
+    public void recordDart(int playerIndex, String segmentType) {
+        Objects.checkIndex(playerIndex, numPlayers);
+        thrownDarts[playerIndex]++;
+        switch (segmentType) {
+            case "DOUBLE" -> this.doubleCount[playerIndex]++;
+            case "TRIPLE" -> this.tripleCount[playerIndex]++;
+            case "BULLSEYE" -> {
+                this.bullseyeCount[playerIndex]++;
+                this.doubleCount[playerIndex]++;
+            }
+            case "MISS" -> this.missCount[playerIndex]++;
+            case "SINGLE" -> this.singleCount[playerIndex]++;
+            case "OUTER_BULLSEYE" -> this.outerBullseyeCount[playerIndex]++;
+            default -> {}
+        }
     }
 }
