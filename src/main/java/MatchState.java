@@ -151,7 +151,7 @@ public class MatchState {
 
     public int[] getThrownDarts() {
         return thrownDarts;
-    }
+    } 
 
     public void setThrownDarts(int[] thrownDarts) {
         this.thrownDarts = thrownDarts;
