@@ -4,7 +4,7 @@ import java.util.Locale;
 /**
  * Implementazione del simulatore dei sensori del gioco Hockey da tavolo tramite la classe astratta {@link Game}.
  * La simulazione di una partita ha una durata stabilita dal campo {@code game_length_s}.
- * I simulatori registrano un evento ogni secondo.
+ * I simulatori registrano un evento ogni secondo. Gli eventi sono il goal e i tiri, oltre all'inizio e alla fine della partita.
  */
 public class TableHockey extends Game {
 
@@ -17,8 +17,8 @@ public class TableHockey extends Game {
     /**
      * Inizializza la simulazione per un gioco con il {@link Publisher} indicato.
      *
-     * @param gameID    identificativo univoco del gioco/tavolo/bersaglio
-     * @param publisher publisher MQTT già configurato per il gioco
+     * @param gameID    identificativo univoco del tavolo.
+     * @param publisher publisher MQTT già configurato per il gioco.
      */
     protected TableHockey(String gameID, Publisher publisher, int game_length_s) {
         super(gameID, publisher);
@@ -26,7 +26,11 @@ public class TableHockey extends Game {
     }
 
     /**
-     * Operazioni effettuate ogni tot ms.
+     * Definisce le operazioni effettuate ogni tot ms.
+     * In questo caso viene registrato un evento al secondo attraverso delle probabilità predefinite.
+     * Gli eventi che possono essere registrati sono SHOT (tiro) e GOAL.
+     * Viene inoltre presa la velocità istantanea ogni secondo in modo da registrare la velocità media del puck
+     * in una partita.
      */
     @Override
     protected void tick() {
@@ -77,7 +81,7 @@ public class TableHockey extends Game {
     /**
      * Costruzione evento di partenza della partita.
      * @param startTime istante di avvio della simulazione.
-     * @return
+     * @return dati da inviare per avviare la partita.
      */
     @Override
     protected String buildStartData(LocalDateTime startTime) {

@@ -8,14 +8,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Implementazione del subscriber per l'hockey da tavolo tramite la classe astratta {@link Subscriber}.
+ * Implementazione di {@link Subscriber} per l'hockey da tavolo.
  * @author Nicolò Atzori [20054617]
  */
 public class TableHockeySubscriber extends Subscriber {
     /**
-     * Costruttore della classe. Richiama il costruttore della classe astratta.
-     * @param brokerUrl URL del broker.
-     * @throws MqttException
+     * Costruttore della classe.
+     * @param brokerUrl URL del broker, inserire una stringa vuota per usare quello di default.
+     * @throws MqttException errore MQTT.
      */
     protected TableHockeySubscriber(String brokerUrl) throws MqttException {
         super(brokerUrl);
@@ -51,6 +51,7 @@ public class TableHockeySubscriber extends Subscriber {
 
     /**
      * Definisce il comportamento a ogni messaggio letto.
+     * Estrae i dati dal messaggio e in base al contenuto applica le regole del gioco.
      * @param topic name of the topic on the message was published to
      * @param message the actual message.
      * @throws Exception
@@ -150,7 +151,7 @@ public class TableHockeySubscriber extends Subscriber {
 
     /**
      * Elaborazione delle statistiche della partita.
-     * @param gameId identificatore del gioco.
+     * @param gameId identificatore del tavolo.
      * @param state stato finale della partita.
      */
     private void processData(String gameId, GameState state) {

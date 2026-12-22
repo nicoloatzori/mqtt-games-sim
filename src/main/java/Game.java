@@ -7,8 +7,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Classe astratta rappresentante il simulatore dei sensori di un gioco.
  * @author Nicolò Atzori [20054617]
- * Classe astratta rappresentante il simulatore dei sensori del gioco.
  */
 public abstract class Game {
     // identificatore del tavolo/bersaglio
@@ -23,8 +23,8 @@ public abstract class Game {
     /**
      * Inizializza la simulazione per un gioco con il {@link Publisher} indicato.
      *
-     * @param gameID    identificativo univoco del gioco/tavolo/bersaglio
-     * @param publisher publisher MQTT già configurato per il gioco
+     * @param gameID    identificativo univoco del gioco/tavolo/bersaglio.
+     * @param publisher publisher MQTT già configurato per il gioco.
      */
     protected Game(String gameID, Publisher publisher) {
         if (gameID == null || gameID.isBlank()) {
@@ -38,7 +38,8 @@ public abstract class Game {
     }
 
     /**
-     * Funzione per variare il tempo tra un tick e l'altro, necessario per velocizzare le partite di freccette altrimenti troppo lunghe da simulare.
+     * Funzione per variare il tempo tra un tick e l'altro, necessario per velocizzare
+     * le partite di freccette, altrimenti troppo lunghe da simulare.
      * @return Tempo in millisecondi che passa tra un tick e l'altro.
      */
     protected long getTickPeriodMillis() {
@@ -65,7 +66,8 @@ public abstract class Game {
         this.endTime = LocalDateTime.now();
         scheduler.shutdownNow();
         try {
-            scheduler.awaitTermination(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            if(scheduler.awaitTermination(500, java.util.concurrent.TimeUnit.MILLISECONDS))
+                System.out.println("Simulazione terminata: " + gameID);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -88,7 +90,7 @@ public abstract class Game {
     /**
      * Invia l'evento tramite il {@link Publisher} scelto.
      * @param eventType Tipo di evento da inviare.
-     * @param data Dati da inviare.
+     * @param data Dati da inviare in formato JSON.
      */
     protected void sendEvent(String eventType, String data) {
         try {

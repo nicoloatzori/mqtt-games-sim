@@ -8,6 +8,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
  * @author Nicolò Atzori [20054617]
  * */
 public abstract class Subscriber implements MqttCallback {
+    //public static final String BROKER_URL = "tcp://test.mosquitto.org:1883";
     public static final String BROKER_URL = "tcp://broker.hivemq.com:1883";
 
     protected final String brokerUrl;
@@ -16,8 +17,8 @@ public abstract class Subscriber implements MqttCallback {
 
     /**
      * Costruttore della classe Subscriber.
-     * @param brokerUrl URL del broker.
-     * @throws MqttException
+     * @param brokerUrl URL del broker, inserire una stringa vuota per usare quello di default.
+     * @throws MqttException errore MQTT.
      */
     protected Subscriber(String brokerUrl) throws MqttException {
         this.brokerUrl = (brokerUrl != null && !brokerUrl.isBlank()) ? brokerUrl : BROKER_URL;
@@ -59,7 +60,7 @@ public abstract class Subscriber implements MqttCallback {
     }
 
     /**
-     * Operazioni effettuate alla disconnessione.
+     * Disconnette il subscriber.
      */
     public void disconnect() {
         try {

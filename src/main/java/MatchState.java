@@ -2,7 +2,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Classe per gestire lo stato di una partita.
+ * Classe per la gestione dello stato di una partita.
  * @author Nicolò Atzori [20054617]
  */
 public class MatchState {
@@ -38,30 +38,30 @@ public class MatchState {
     private int winnerIndex = -1;
 
     // numero di singoli effettuati da ogni giocatore
-    private int[] singleCount;
+    private final int[] singleCount;
 
     // numero di lanci per ogni giocatore
-    private int[] thrownDarts;
+    private final int[] thrownDarts;
 
     // numero di volte in cui viene mancato il bersaglio per ogni giocatore
-    private int[] missCount;
+    private final int[] missCount;
 
     // numero di doppi effettuato da ogni giocatore (il bullseye conta anche come doppio!)
-    private int[]  doubleCount;
+    private final int[]  doubleCount;
 
     // numero di tripli effettuato da ogni giocatore
-    private int[]  tripleCount;
+    private final int[]  tripleCount;
 
     // numero di bersagli esterni colpiti per ogni giocatore
-    private int[] outerBullseyeCount;
+    private final int[] outerBullseyeCount;
 
     // numero di centri perfetti ottenuti
-    private int[] bullseyeCount;
+    private final int[] bullseyeCount;
 
 
     /**
      * Costruttore con numPlayers = 2.
-     * @param gameID
+     * @param gameID identificatore di un gioco.
      */
     public MatchState(String gameID) {
         this(gameID, 2);
@@ -179,7 +179,7 @@ public class MatchState {
 
     /**
      * Reset dei punteggi.
-     * @param startingScore punteggi iniziali.
+     * @param startingScore punteggi iniziali (generalmente 501).
      */
     public void resetScores(int startingScore) {
         if (startingScore <= 0) {
@@ -201,6 +201,13 @@ public class MatchState {
 
     /**
      * Contatore dei tipi di punteggio effettuati.
+     * Valori validi:
+     *  - SINGLE<br>
+     *  - DOUBLE<br>
+     *  - TRIPLE<br>
+     *  - OUTER_BULLSEYE<br>
+     *  - BULLSEYE<br>
+     *  - MISS
      * @param playerIndex giocatore che ha lanciato la freccetta.
      * @param segmentType tipo di segmento colpito.
      */
@@ -208,15 +215,15 @@ public class MatchState {
         Objects.checkIndex(playerIndex, numPlayers);
         thrownDarts[playerIndex]++;
         switch (segmentType) {
+            case "SINGLE" -> this.singleCount[playerIndex]++;
             case "DOUBLE" -> this.doubleCount[playerIndex]++;
             case "TRIPLE" -> this.tripleCount[playerIndex]++;
+            case "OUTER_BULLSEYE" -> this.outerBullseyeCount[playerIndex]++;
             case "BULLSEYE" -> {
                 this.bullseyeCount[playerIndex]++;
                 this.doubleCount[playerIndex]++;
             }
             case "MISS" -> this.missCount[playerIndex]++;
-            case "SINGLE" -> this.singleCount[playerIndex]++;
-            case "OUTER_BULLSEYE" -> this.outerBullseyeCount[playerIndex]++;
             default -> {}
         }
     }

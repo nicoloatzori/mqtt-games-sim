@@ -8,11 +8,17 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Implementazione del subscriber per il gioco delle freccette tramite la classe astratta {@link Subscriber}.
+ * Implementazione di {@link  Subscriber} per il gioco delle freccette.
+ * Gestisce tramite {@link MatchState} e {@link GameEngine} la logica del gioco.
  * @author Nicolò Atzori [20054617]
  */
 public class Darts501Subscriber extends Subscriber {
 
+    /**
+     * Costruttore della classe.
+     * @param brokerUrl URL del broker. Inserire una stringa vuota per usare quello di default.
+     * @throws MqttException
+     */
     protected Darts501Subscriber(String brokerUrl) throws MqttException {
         super(brokerUrl);
     }
@@ -24,7 +30,7 @@ public class Darts501Subscriber extends Subscriber {
 
     /**
      * Costruzione del topic.
-     * @return
+     * @return topic sulla quale il subscriber si iscrive.
      */
     @Override
     protected String buildTopicFilter() {
@@ -32,21 +38,24 @@ public class Darts501Subscriber extends Subscriber {
     }
 
     /**
-     * Operazioni da effettuare quando arriva un messaggio.
+     * Definisce le operazioni da effettuare quando arriva un messaggio.
+     * Estrae i dati dal messaggio e in base al contenuto applica le regole del gioco.
      * @param topic name of the topic on the message was published to
      * @param message the actual message.
-     * @throws Exception
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception {
+    public void messageArrived(String topic, MqttMessage message) {
         try{
+            // suddivisione dei campi del messaggio
             String payload = new String(message.getPayload());
             String[] parts = topic.split("/");
+            // darts/gameId/events
             if (parts.length < 3) {
                 return;
             }
             String gameID = parts[1];
 
+            // estrazione del JSON
             JsonObject json = JsonParser.parseString(payload).getAsJsonObject();
             String eventType = json.has("eventType") && !json.get("eventType").isJsonNull() ? json.get("eventType").getAsString() : "";
 
@@ -55,6 +64,7 @@ public class Darts501Subscriber extends Subscriber {
             int numPlayers = 2;
             String segmentType = "";
 
+            // estrazione informazioni dal campo data
             JsonObject data = json.has("data") && !json.get("data").isJsonNull() ? json.get("data").getAsJsonObject() : null;
             if (data != null) {
                 point = data.has("point") && !data.get("point").isJsonNull() ? data.get("point").getAsInt() : 0;
@@ -64,12 +74,15 @@ public class Darts501Subscriber extends Subscriber {
             }
 
             switch (eventType) {
+                // inizio della partita
                 case "START": {
                     MatchState newMatch = new MatchState(gameID, numPlayers);
                     engine.startMatch(newMatch);
                     matches.put(gameID, newMatch);
                     break;
                 }
+
+                // un sensore ha rilevato una freccetta
                 case "DART": {
                     MatchState state = matches.get(gameID);
                     if (state == null) {
@@ -82,6 +95,8 @@ public class Darts501Subscriber extends Subscriber {
                     engine.applyDart(state, point, isDouble);
                     logDartState(gameID, state, actingPlayer, point, isDouble, dartNumberInTurn);
                     state.recordDart(actingPlayer, segmentType);
+
+                    // gestione fine partita
                     if (state.getStatus() == MatchState.Status.FINISHED) {
                         System.out.println("[" + gameID + "] Partita terminata. Vincitore: G" + state.getWinnerIndex());
                         logStats(gameID, state);
@@ -91,11 +106,9 @@ public class Darts501Subscriber extends Subscriber {
 
                     break;
                 }
-                case "CRASHED":
-                    matches.remove(gameID);
-                    break;
 
-                case "FINISHED":
+                // gestione crash
+                case "CRASHED", "FINISHED":
                     matches.remove(gameID);
                     break;
                 default:
@@ -109,8 +122,8 @@ public class Darts501Subscriber extends Subscriber {
 
     /**
      * Pubblica l'evento di fine partita.
-     * @param gameID
-     * @param winnerIndex
+     * @param gameID identificatore del bersaglio.
+     * @param winnerIndex identificatore del vincitore.
      */
     private void publishFinished(String gameID, int winnerIndex) {
         try {
@@ -126,12 +139,12 @@ public class Darts501Subscriber extends Subscriber {
 
     /**
      * Log del tiro.
-     * @param gameID
-     * @param state
-     * @param actingPlayer
-     * @param point
-     * @param isDouble
-     * @param dartNumberInTurn
+     * @param gameID identificatore del bersaglio.
+     * @param state stato della partita.
+     * @param actingPlayer giocatore attuale.
+     * @param point punteggio effettuato.
+     * @param isDouble flag per segnalare i doppi.
+     * @param dartNumberInTurn numero di freccetta nel turno corrente.
      */
     private void logDartState(String gameID, MatchState state, int actingPlayer,
                               int point, boolean isDouble, int dartNumberInTurn) {
@@ -144,8 +157,8 @@ public class Darts501Subscriber extends Subscriber {
     }
 
     /**
-     * Stampa delle statistiche finali di una partita.
-     * @param gameID identificatore del gioco.
+     * Stampa le statistiche finali di una partita.
+     * @param gameID identificatore del bersaglio.
      * @param state stato di una partita (in questo caso terminata).
      */
     private void logStats(String gameID, MatchState state) {

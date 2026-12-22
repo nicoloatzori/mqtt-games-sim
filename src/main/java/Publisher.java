@@ -20,9 +20,9 @@ public abstract class Publisher {
 
     /**
      * Costruttore della classe Publisher
-     * @param broker_url URL del broker
-     * @param gameId identificatore del gioco
-     * @throws MqttException
+     * @param broker_url URL del broker, inserire una stringa vuota per usare quello di default.
+     * @param gameId identificatore del gioco.
+     * @throws MqttException errore MQTT.
      */
     protected Publisher(String broker_url, String gameId) throws MqttException {
         if (gameId == null || gameId.isBlank()) {
@@ -84,7 +84,7 @@ public abstract class Publisher {
     }
 
     /**
-     * Disconnessione del publisher.
+     * Disconnette il publisher.
      */
     public synchronized void disconnect() {
         try {

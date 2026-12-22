@@ -9,7 +9,13 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Implementazione del simulatore dei sensori per il gioco delle freccette (variante 501) tramite la classe {@link Game}.
+ * Implementazione del simulatore dei sensori per il gioco delle freccette (variante 501)
+ * tramite la classe {@link Game}.
+ * La classe simula freccette che arrivano sul bersaglio con velocità dettata da
+ * {@code getTickPeriodMillis}. I punteggi sono definiti da percentuali statiche
+ * all'interno della funzione {@code tick()}.
+ * La logica del gioco è gestita in {@link GameEngine}, {@link MatchState} e {@link Darts501Subscriber}.
+ * @author Nicolò Atzori [20054617]
  */
 public class Darts501 extends Game {
 
@@ -39,7 +45,9 @@ public class Darts501 extends Game {
 
     /**
      * Avvia il listener per fermare il simulatore.
-     * Essendo questa classe semplicemente un simulatore di lanci di freccette (o meglio, dei sensori sul bersaglio), non ha la logica per gestire nessun aspetto della partita.
+     * Essendo questa classe semplicemente un simulatore di lanci di freccette
+     * (o meglio, dei sensori sul bersaglio),
+     * non ha la logica per gestire nessun aspetto della partita.
      */
     private void startStopListener() {
         try {
@@ -47,6 +55,8 @@ public class Darts501 extends Game {
             this.stopClient = new MqttClient(Publisher.BROKER_URL, clientId, new MemoryPersistence());
 
             MqttConnectOptions opts = new MqttConnectOptions();
+
+            // opzioni sulla connessione
             opts.setCleanSession(true);
             opts.setAutomaticReconnect(true);
             opts.setConnectionTimeout(10);
@@ -91,7 +101,14 @@ public class Darts501 extends Game {
 
     /**
      * Definizione eventi rilevati dai sensori simulati.
-     * TODO: capire se sistemare le probabilità
+     * SINGLE: 77%
+     * DOUBLE: 10%
+     * TRIPLE: 6%
+     * OUTER_BULLSEYE: 2%
+     * BULLSEYE: 1%
+     * MISS: 4%
+     *
+     * Il bullseye conta anche come doppio.
      */
     @Override
     protected void tick() {
@@ -135,6 +152,7 @@ public class Darts501 extends Game {
             isDouble = true;    // il centro viene visto come un doppio 25
             segmentType = "BULLSEYE";
         }
+        // 4% che il dardo manchi il bersaglio
         else {
             point = 0;
             segmentType = "MISS";
@@ -156,7 +174,7 @@ public class Darts501 extends Game {
     }
 
     /**
-     * Frequenza tick. In questo caso 10 volte al secondo per velocizzare la chiusura della partita.
+     * Definisce la frequenza dei tick. In questo caso 10 volte al secondo per velocizzare la chiusura della partita.
      * @return frequenza eventi.
      */
     @Override

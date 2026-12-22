@@ -13,6 +13,8 @@ public class GameEngine {
 
     /**
      * Definizione di operazioni da eseguire per ogni freccette che colpisce il bersaglio.
+     * Scarta automaticamente punteggi negativi o doppi dispari.
+     * Gestisce i bust e i cambi di turno tra i giocatori.
      * @param state stato della partita.
      * @param point punti effettuati.
      * @param isDouble flag per controllare se sia stato eseguito un doppio.
