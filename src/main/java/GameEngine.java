@@ -22,6 +22,8 @@ public class GameEngine {
             return;
         }
 
+        if (point < 0 || (point%2!=0 &&isDouble)) throw new IllegalArgumentException("point < 0");
+
         // se è la prima freccetta del turno, memorizziamo localmente il punteggio di inizio turno
         // questo passaggio è necessario in caso di bust, dove è necessario tornare al punteggio di inizio turno.
         if (state.getDartsInTurn() == 0) {
